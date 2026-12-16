@@ -1,9 +1,10 @@
+```html
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guess the Sweets</title>
+  <title>Guess the Coins</title>
 
   <style>
     body {
@@ -60,34 +61,52 @@
 
 <body>
   <div class="box">
-    <h1>Guess the number of sweets in the jar</h1>
-    <p>Enter two names and a guess each. Whoever loses must spin the shot roulette wheel!</p>
+    <h1>Guess the total value of the coins in the jar!</h1>
+
+    <p>
+      Enter two names and a guess each.
+      Whoever loses must spin the shot roulette wheel!
+    </p>
+
+    <p class="hint">
+      Enter your guess in pounds and pence.
+      For example, £12.50 should be entered as 12.50.
+      Please use up to two decimal places.
+    </p>
 
     <label for="name1">Name for guess 1</label>
     <input type="text" id="name1" placeholder="e.g. Alex" autocomplete="off">
 
-    <label for="guess1">Guess 1</label>
-    <input type="number" id="guess1" placeholder="e.g. 150">
+    <label for="guess1">Guess 1 (£)</label>
+    <input type="number" id="guess1" placeholder="e.g. 12.50"
+           min="0" step="0.01">
 
     <label for="name2">Name for guess 2</label>
     <input type="text" id="name2" placeholder="e.g. Sam" autocomplete="off">
 
-    <label for="guess2">Guess 2</label>
-    <input type="number" id="guess2" placeholder="e.g. 210">
+    <label for="guess2">Guess 2 (£)</label>
+    <input type="number" id="guess2" placeholder="e.g. 15.75"
+           min="0" step="0.01">
 
     <div class="btnrow">
       <button type="button" onclick="compare()">Compare</button>
       <button type="button" onclick="resetRound()">Reset round</button>
     </div>
 
-    <div class="hint">Reset clears the guesses and hides the result.</div>
+    <div class="hint">
+      Reset clears the guesses and hides the result.
+    </div>
 
     <div id="result" class="result"></div>
   </div>
 
   <script>
-    // CHANGE THIS NUMBER LATER IF NEEDED
-    const secretNumber = 454;
+    // THE CORRECT VALUE OF THE COINS IN THE JAR (£30.61)
+    const secretValue = 3061; // Stored in pence
+
+    // BANNED NAMES: Add more names here as required.
+    // Names are case-insensitive.
+    const bannedNames = ["jack", "lucas"];
 
     function compare() {
       const name1Raw = document.getElementById("name1").value.trim();
@@ -110,37 +129,56 @@
 
       // Same name rule
       if (name1Lower && name1Lower === name2Lower) {
-        result.textContent = "Oi stop playing with yourself! Please acquire a friend.";
-        return;
-      }
-      
-      // Special rule: Tristan always loses
-      if (name1Lower === "tristan" && name2Lower !== "tristan") {
-        result.textContent = name2 + " wins!";
-        return;
-      }
-
-      if (name2Lower === "tristan" && name1Lower !== "tristan") {
-        result.textContent = name1 + " wins!";
+        result.textContent =
+          "Oi stop playing with yourself! Please acquire a friend.";
         return;
       }
 
       // Validate guesses
-      if (g1raw === "" || g2raw === "" || Number.isNaN(g1) || Number.isNaN(g2)) {
-        result.textContent = "Please enter both guesses.";
+      if (
+        g1raw === "" || g2raw === "" ||
+        !Number.isFinite(g1) || !Number.isFinite(g2) ||
+        g1 < 0 || g2 < 0 ||
+        !Number.isInteger(g1 * 100) ||
+        !Number.isInteger(g2 * 100)
+      ) {
+        result.textContent =
+          "Please enter both guesses in pounds and pence, using no more than two decimal places.";
         return;
       }
 
-      // Compare guesses
-      const diff1 = Math.abs(g1 - secretNumber);
-      const diff2 = Math.abs(g2 - secretNumber);
+      // Convert guesses into integer pence
+      const guess1 = Math.round(g1 * 100);
+      const guess2 = Math.round(g2 * 100);
+
+      // RANDOM WINNER RULE
+      // If either player enters a banned name,
+      // randomly select the winner, regardless of their guesses.
+      const player1Banned = bannedNames.includes(name1Lower);
+      const player2Banned = bannedNames.includes(name2Lower);
+
+      if (player1Banned || player2Banned) {
+        const randomWinner = Math.random() < 0.5 ? name1 : name2;
+        const randomLoser = randomWinner === name1 ? name2 : name1;
+
+        result.textContent =
+          randomWinner + " wins! " + randomLoser + " loses!";
+
+        return;
+      }
+
+      // NORMAL GAME RULE
+      // Compare the distance from the correct value (£30.61)
+      const diff1 = Math.abs(guess1 - secretValue);
+      const diff2 = Math.abs(guess2 - secretValue);
 
       if (diff1 < diff2) {
-        result.textContent = name1 + " wins!";
+        result.textContent = name1 + " wins! " + name2 + " loses!";
       } else if (diff2 < diff1) {
-        result.textContent = name2 + " wins!";
+        result.textContent = name2 + " wins! " + name1 + " loses!";
       } else {
-        result.textContent = "It is a tie between " + name1 + " and " + name2 + ".";
+        result.textContent =
+          "It's a tie between " + name1 + " and " + name2 + "!";
       }
     }
 
@@ -156,7 +194,4 @@
     }
   </script>
 </body>
-</html>
-
-
-
+```
