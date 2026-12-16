@@ -598,32 +598,31 @@
       }
     }
 
-
     function resetRound() {
-
-      document.getElementById("name1").value = "";
-      document.getElementById("name2").value = "";
+    
+      // Clear guesses but keep player names
       document.getElementById("guess1").value = "";
       document.getElementById("guess2").value = "";
-
+    
       // Generate a fresh target next round
       roundTargetPence = null;
-
+    
       // Unlock all inputs
       document.getElementById("name1").disabled = false;
       document.getElementById("name2").disabled = false;
       document.getElementById("guess1").disabled = false;
       document.getElementById("guess2").disabled = false;
-
+    
       document.querySelector(".compare-button").disabled = false;
-
+    
       // Clear previous result
       const result = document.getElementById("result");
-
+    
       result.style.display = "none";
       result.replaceChildren();
-
-      document.getElementById("name1").focus();
+    
+      // Focus the first guess field
+      document.getElementById("guess1").focus();
     }
 
   </script>
