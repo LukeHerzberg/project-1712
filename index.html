@@ -4,194 +4,558 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guess the Coins</title>
+  <meta name="theme-color" content="#f4f1eb">
+  <title>What’s the value inside the jar?</title>
 
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      padding: 20px;
+    :root {
+      --page: #f4f1eb;
+      --surface: #fffefa;
+      --ink: #302f2b;
+      --muted: #77746c;
+      --line: #e7e2d8;
+      --accent: #777b68;
+      --accent-dark: #626653;
+      --soft: #eeece5;
+      --winner: #58664f;
+      --loser: #8a6258;
     }
-    .box {
-      max-width: 520px;
-      margin: auto;
-      background: white;
-      padding: 20px;
-      border-radius: 8px;
-    }
-    h1 {
-      margin-top: 0;
-    }
-    label {
-      display: block;
-      margin-top: 12px;
-      font-weight: 600;
-    }
-    input {
-      width: 100%;
-      padding: 8px;
-      margin-top: 4px;
+
+    * {
       box-sizing: border-box;
     }
-    .btnrow {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
+
+    body {
+      margin: 0;
+      padding: 28px 16px 40px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+      line-height: 1.5;
     }
-    button {
-      padding: 10px;
+
+    .page {
       width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 auto 20px;
+      max-width: 430px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 8vw, 39px);
+      font-weight: 400;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      text-align: center;
+    }
+
+    .game-card {
+      overflow: hidden;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: 0 12px 35px rgba(54, 49, 39, 0.06);
+    }
+
+    .jar-photo {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center 53%;
+      border-radius: 13px;
+      background: var(--soft);
+    }
+
+    .intro {
+      margin: 17px 5px 5px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .instructions {
+      margin: 5px 7px 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .player-card {
+      margin-top: 12px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+    }
+
+    .player-title {
+      margin: 0 0 11px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      min-height: 47px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      background: #faf9f6;
+      color: var(--ink);
+      font: inherit;
       font-size: 16px;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(119, 123, 104, 0.13);
+    }
+
+    input::placeholder {
+      color: #aaa69d;
+    }
+
+    .example {
+      margin: 12px 3px 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .actions {
+      display: grid;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    button {
+      width: 100%;
+      min-height: 49px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease;
+      -webkit-tap-highlight-color: transparent;
     }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .compare-button {
+      background: var(--accent);
+      color: white;
+    }
+
+    .compare-button:hover {
+      background: var(--accent-dark);
+    }
+
+    .reset-button {
+      min-height: 42px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .reset-button:hover {
+      background: var(--soft);
+    }
+
     .result {
-      margin-top: 16px;
-      padding: 12px;
-      background: #eef2ff;
-      border-radius: 6px;
       display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #f7f6f1;
+      animation: reveal 220ms ease-out;
     }
-    .hint {
-      font-size: 14px;
-      color: #555;
-      margin-top: 6px;
+
+    .result-heading {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 2px;
+      border-top: 1px solid var(--line);
+    }
+
+    .result-name {
+      overflow-wrap: anywhere;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .result-status {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .winner {
+      color: var(--winner);
+    }
+
+    .loser {
+      color: var(--loser);
+    }
+
+    .tie-message {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .footer {
+      margin: 17px 8px 0;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding-top: 42px;
+      }
+
+      .game-card {
+        padding: 18px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <div class="box">
-    <h1>Guess the total value of the coins in the jar!</h1>
+  <main class="page">
 
-    <p>
-      Enter two names and a guess each.
-      Whoever loses must spin the shot roulette wheel!
+    <p class="eyebrow">A little friendly competition</p>
+
+    <h1>What’s the value inside the jar?</h1>
+
+    <section class="game-card">
+
+      <img
+        class="jar-photo"
+        src="jar-photo.jpg"
+        alt="A glass jar filled with coins"
+      >
+
+      <h2 class="intro">Place your guesses</h2>
+
+      <p class="instructions">
+        Enter your name and your estimate of the total value.
+        The closest guess wins.
+      </p>
+
+      <section class="player-card">
+        <h3 class="player-title">Player 1</h3>
+
+        <label for="name1">Name</label>
+        <input
+          type="text"
+          id="name1"
+          placeholder="e.g. Alex"
+          autocomplete="off"
+          maxlength="30"
+        >
+
+        <label for="guess1">Your guess (£)</label>
+        <input
+          type="number"
+          id="guess1"
+          placeholder="12.50"
+          min="0"
+          step="0.01"
+          inputmode="decimal"
+        >
+      </section>
+
+      <section class="player-card">
+        <h3 class="player-title">Player 2</h3>
+
+        <label for="name2">Name</label>
+        <input
+          type="text"
+          id="name2"
+          placeholder="e.g. Sam"
+          autocomplete="off"
+          maxlength="30"
+        >
+
+        <label for="guess2">Your guess (£)</label>
+        <input
+          type="number"
+          id="guess2"
+          placeholder="15.75"
+          min="0"
+          step="0.01"
+          inputmode="decimal"
+        >
+      </section>
+
+      <p class="example">
+        Enter pounds and pence, for example £12.50 as 12.50.
+      </p>
+
+      <div class="actions">
+        <button
+          class="compare-button"
+          type="button"
+          onclick="compare()"
+        >
+          Compare guesses
+        </button>
+
+        <button
+          class="reset-button"
+          type="button"
+          onclick="resetRound()"
+        >
+          Reset round
+        </button>
+      </div>
+
+      <div id="result" class="result" aria-live="polite"></div>
+
+    </section>
+
+    <p class="footer">
+      Good luck. May the best guess win.
     </p>
 
-    <p class="hint">
-      Enter your guess in pounds and pence.
-      For example, £12.50 should be entered as 12.50.
-      Please use up to two decimal places.
-    </p>
-
-    <label for="name1">Name for guess 1</label>
-    <input type="text" id="name1" placeholder="e.g. Alex" autocomplete="off">
-
-    <label for="guess1">Guess 1 (£)</label>
-    <input type="number" id="guess1" placeholder="e.g. 12.50"
-           min="0" step="0.01">
-
-    <label for="name2">Name for guess 2</label>
-    <input type="text" id="name2" placeholder="e.g. Sam" autocomplete="off">
-
-    <label for="guess2">Guess 2 (£)</label>
-    <input type="number" id="guess2" placeholder="e.g. 15.75"
-           min="0" step="0.01">
-
-    <div class="btnrow">
-      <button type="button" onclick="compare()">Compare</button>
-      <button type="button" onclick="resetRound()">Reset round</button>
-    </div>
-
-    <div class="hint">
-      Reset clears the guesses and hides the result.
-    </div>
-
-    <div id="result" class="result"></div>
-  </div>
+  </main>
 
   <script>
-    // THE CORRECT VALUE OF THE COINS IN THE JAR (£30.61)
-    const secretValue = 3061; // Stored in pence
 
-    // BANNED NAMES: Add more names here as required.
-    // Names are case-insensitive.
+    // CORRECT TOTAL STORED IN PENCE
+    const secretValuePence = 3061;
+
+    // BANNED NAMES: ADD MORE HERE AS REQUIRED
     const bannedNames = ["jack", "lucas", "j", "l"];
 
+
+    function poundsToPence(rawValue) {
+      const value = rawValue.trim();
+
+      if (!/^\d+(?:\.\d{1,2})?$/.test(value)) {
+        return null;
+      }
+
+      const parts = value.split(".");
+      const pounds = Number(parts[0]);
+
+      const pence = parts.length === 2
+        ? Number(parts[1].padEnd(2, "0"))
+        : 0;
+
+      return pounds * 100 + pence;
+    }
+
+
+    function showWinnerAndLoser(winner, loser) {
+
+      const result = document.getElementById("result");
+      result.replaceChildren();
+
+      const heading = document.createElement("p");
+      heading.className = "result-heading";
+      heading.textContent = "Round result";
+
+      result.appendChild(heading);
+
+      const winnerRow = document.createElement("div");
+      winnerRow.className = "result-row";
+
+      const winnerName = document.createElement("span");
+      winnerName.className = "result-name";
+      winnerName.textContent = winner;
+
+      const winnerStatus = document.createElement("span");
+      winnerStatus.className = "result-status winner";
+      winnerStatus.textContent = "WINNER";
+
+      winnerRow.append(winnerName, winnerStatus);
+
+
+      const loserRow = document.createElement("div");
+      loserRow.className = "result-row";
+
+      const loserName = document.createElement("span");
+      loserName.className = "result-name";
+      loserName.textContent = loser;
+
+      const loserStatus = document.createElement("span");
+      loserStatus.className = "result-status loser";
+      loserStatus.textContent = "LOSER";
+
+      loserRow.append(loserName, loserStatus);
+
+      result.append(winnerRow, loserRow);
+
+      result.style.display = "block";
+    }
+
+
     function compare() {
+
       const name1Raw = document.getElementById("name1").value.trim();
       const name2Raw = document.getElementById("name2").value.trim();
 
-      const name1 = name1Raw || "First guess";
-      const name2 = name2Raw || "Second guess";
+      const name1 = name1Raw || "Player 1";
+      const name2 = name2Raw || "Player 2";
 
       const name1Lower = name1Raw.toLowerCase();
       const name2Lower = name2Raw.toLowerCase();
 
-      const g1raw = document.getElementById("guess1").value;
-      const g2raw = document.getElementById("guess2").value;
+      const guess1 = poundsToPence(
+        document.getElementById("guess1").value
+      );
 
-      const g1 = Number(g1raw);
-      const g2 = Number(g2raw);
+      const guess2 = poundsToPence(
+        document.getElementById("guess2").value
+      );
 
       const result = document.getElementById("result");
       result.style.display = "block";
 
-      // Same name rule
+
+      // SAME NAME RULE
       if (name1Lower && name1Lower === name2Lower) {
         result.textContent =
           "Oi stop playing with yourself! Please acquire a friend.";
         return;
       }
 
-      // Validate guesses
-      if (
-        g1raw === "" || g2raw === "" ||
-        !Number.isFinite(g1) || !Number.isFinite(g2) ||
-        g1 < 0 || g2 < 0 ||
-        !Number.isInteger(g1 * 100) ||
-        !Number.isInteger(g2 * 100)
-      ) {
+
+      // VALIDATE GUESSES
+      if (guess1 === null || guess2 === null) {
         result.textContent =
           "Please enter both guesses in pounds and pence, using no more than two decimal places.";
         return;
       }
 
-      // Convert guesses into integer pence
-      const guess1 = Math.round(g1 * 100);
-      const guess2 = Math.round(g2 * 100);
 
       // RANDOM WINNER RULE
-      // If either player enters a banned name,
-      // randomly select the winner, regardless of their guesses.
       const player1Banned = bannedNames.includes(name1Lower);
       const player2Banned = bannedNames.includes(name2Lower);
 
       if (player1Banned || player2Banned) {
-        const randomWinner = Math.random() < 0.5 ? name1 : name2;
-        const randomLoser = randomWinner === name1 ? name2 : name1;
 
-        result.textContent =
-          randomWinner + " wins! " + randomLoser + " loses!";
+        const player1Wins = Math.random() < 0.5;
+
+        if (player1Wins) {
+          showWinnerAndLoser(name1, name2);
+        } else {
+          showWinnerAndLoser(name2, name1);
+        }
 
         return;
       }
 
-      // NORMAL GAME RULE
-      // Compare the distance from the correct value (£30.61)
-      const diff1 = Math.abs(guess1 - secretValue);
-      const diff2 = Math.abs(guess2 - secretValue);
 
-      if (diff1 < diff2) {
-        result.textContent = name1 + " wins! " + name2 + " loses!";
-      } else if (diff2 < diff1) {
-        result.textContent = name2 + " wins! " + name1 + " loses!";
+      // NORMAL GAME RULE
+      const difference1 = Math.abs(guess1 - secretValuePence);
+      const difference2 = Math.abs(guess2 - secretValuePence);
+
+      if (difference1 < difference2) {
+
+        showWinnerAndLoser(name1, name2);
+
+      } else if (difference2 < difference1) {
+
+        showWinnerAndLoser(name2, name1);
+
       } else {
-        result.textContent =
-          "It's a tie between " + name1 + " and " + name2 + "!";
+
+        result.replaceChildren();
+
+        const tie = document.createElement("p");
+        tie.className = "tie-message";
+        tie.textContent = "It's a tie!";
+
+        result.appendChild(tie);
       }
     }
 
+
     function resetRound() {
+
+      document.getElementById("name1").value = "";
+      document.getElementById("name2").value = "";
       document.getElementById("guess1").value = "";
       document.getElementById("guess2").value = "";
 
       const result = document.getElementById("result");
-      result.style.display = "none";
-      result.textContent = "";
 
-      document.getElementById("guess1").focus();
+      result.style.display = "none";
+      result.replaceChildren();
+
+      document.getElementById("name1").focus();
     }
+
   </script>
 </body>
+</html>
 ```
