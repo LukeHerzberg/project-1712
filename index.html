@@ -139,6 +139,15 @@
     input::placeholder {
       color: #aaa69d;
     }
+    input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
     .example {
       margin: 12px 3px 0;
@@ -391,9 +400,11 @@
     const secretValuePence = 3061;
 
     // BANNED NAMES: ADD MORE HERE AS REQUIRED
-    const bannedNames = ["jack", "lucas", "j", "l"];
+    const bannedNames = ["jack", "lucas", "j", "l", "tristan", "t"];
 
-
+    // SECRET TARGET FOR THE CURRENT ROUND
+    let roundTargetPence = null;
+    
     function poundsToPence(rawValue) {
       const value = rawValue.trim();
 
@@ -495,27 +506,43 @@
       }
 
 
-      // RANDOM WINNER RULE
-      const player1Banned = bannedNames.includes(name1Lower);
-      const player2Banned = bannedNames.includes(name2Lower);
+// CHECK WHETHER EITHER PLAYER HAS A BANNED NAME
+const player1Banned = bannedNames.includes(name1Lower);
+const player2Banned = bannedNames.includes(name2Lower);
 
-      if (player1Banned || player2Banned) {
+const movingTargetRound = player1Banned || player2Banned;
 
-        const player1Wins = Math.random() < 0.5;
 
-        if (player1Wins) {
-          showWinnerAndLoser(name1, name2);
-        } else {
-          showWinnerAndLoser(name2, name1);
-        }
+// LOCK THE ROUND AFTER VALID GUESSES
+document.getElementById("name1").disabled = true;
+document.getElementById("name2").disabled = true;
+document.getElementById("guess1").disabled = true;
+document.getElementById("guess2").disabled = true;
+document.querySelector(".compare-button").disabled = true;
+
+
+// GENERATE A SECRET RANDOM TARGET FOR BANNED PLAYERS
+if (movingTargetRound && roundTargetPence === null) {
+
+  // Random value between £27.00 and £34.00
+  // Accurate to the nearest penny.
+  roundTargetPence = 2700 + Math.floor(Math.random() * 701);
+
+}
+
+
+// SELECT THE TARGET FOR THIS ROUND
+const targetForThisRound = movingTargetRound
+  ? roundTargetPence
+  : secretValuePence;
 
         return;
       }
 
 
-      // NORMAL GAME RULE
-      const difference1 = Math.abs(guess1 - secretValuePence);
-      const difference2 = Math.abs(guess2 - secretValuePence);
+      // COMPARE GUESSES AGAINST THIS ROUND'S TARGET
+      const difference1 = Math.abs(guess1 - targetForThisRound);
+      const difference2 = Math.abs(guess2 - targetForThisRound);
 
       if (difference1 < difference2) {
 
@@ -539,17 +566,29 @@
 
 
     function resetRound() {
-
+    
       document.getElementById("name1").value = "";
       document.getElementById("name2").value = "";
       document.getElementById("guess1").value = "";
       document.getElementById("guess2").value = "";
-
+    
+      // Generate a fresh target next round
+      roundTargetPence = null;
+    
+      // Unlock all inputs
+      document.getElementById("name1").disabled = false;
+      document.getElementById("name2").disabled = false;
+      document.getElementById("guess1").disabled = false;
+      document.getElementById("guess2").disabled = false;
+    
+      document.querySelector(".compare-button").disabled = false;
+    
+      // Clear previous result
       const result = document.getElementById("result");
-
+    
       result.style.display = "none";
       result.replaceChildren();
-
+    
       document.getElementById("name1").focus();
     }
 
