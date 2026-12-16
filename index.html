@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -139,11 +140,12 @@
     input::placeholder {
       color: #aaa69d;
     }
+
     input:disabled {
       opacity: 0.65;
       cursor: not-allowed;
     }
-    
+
     button:disabled {
       opacity: 0.55;
       cursor: not-allowed;
@@ -251,11 +253,45 @@
       color: var(--loser);
     }
 
-    .tie-message {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 20px;
-      text-align: center;
+    /* Winner celebration */
+    .winner-row {
+      background: rgba(88, 102, 79, 0.09);
+      border-radius: 9px;
+      animation: winnerReveal 650ms ease-out both;
+    }
+
+    .winner-row .result-status {
+      animation: winnerPulse 650ms ease-out;
+    }
+
+    .loser-row {
+      background: rgba(138, 98, 88, 0.05);
+      border-radius: 9px;
+      animation: reveal 350ms ease-out both;
+    }
+
+    @keyframes winnerReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes winnerPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.12);
+      }
     }
 
     .footer {
@@ -404,7 +440,7 @@
 
     // SECRET TARGET FOR THE CURRENT ROUND
     let roundTargetPence = null;
-    
+
     function poundsToPence(rawValue) {
       const value = rawValue.trim();
 
@@ -435,7 +471,7 @@
       result.appendChild(heading);
 
       const winnerRow = document.createElement("div");
-      winnerRow.className = "result-row";
+      winnerRow.className = "result-row winner-row";
 
       const winnerName = document.createElement("span");
       winnerName.className = "result-name";
@@ -449,7 +485,7 @@
 
 
       const loserRow = document.createElement("div");
-      loserRow.className = "result-row";
+      loserRow.className = "result-row loser-row";
 
       const loserName = document.createElement("span");
       loserName.className = "result-name";
@@ -467,127 +503,127 @@
     }
 
 
-    
-function compare() {
+    function compare() {
 
-  const name1Raw = document.getElementById("name1").value.trim();
-  const name2Raw = document.getElementById("name2").value.trim();
+      const name1Raw = document.getElementById("name1").value.trim();
+      const name2Raw = document.getElementById("name2").value.trim();
 
-  const name1 = name1Raw || "Player 1";
-  const name2 = name2Raw || "Player 2";
+      const name1 = name1Raw || "Player 1";
+      const name2 = name2Raw || "Player 2";
 
-  const name1Lower = name1Raw.toLowerCase();
-  const name2Lower = name2Raw.toLowerCase();
+      const name1Lower = name1Raw.toLowerCase();
+      const name2Lower = name2Raw.toLowerCase();
 
-  const guess1 = poundsToPence(
-    document.getElementById("guess1").value
-  );
+      const guess1 = poundsToPence(
+        document.getElementById("guess1").value
+      );
 
-  const guess2 = poundsToPence(
-    document.getElementById("guess2").value
-  );
+      const guess2 = poundsToPence(
+        document.getElementById("guess2").value
+      );
 
-  const result = document.getElementById("result");
-  result.style.display = "block";
-
-
-  // SAME NAME RULE
-  if (name1Lower && name1Lower === name2Lower) {
-    result.textContent =
-      "Oi stop playing with yourself! Please acquire a friend.";
-    return;
-  }
+      const result = document.getElementById("result");
+      result.style.display = "block";
 
 
-  // VALIDATE GUESSES
-  if (guess1 === null || guess2 === null) {
-    result.textContent =
-      "Please enter both guesses in pounds and pence, using no more than two decimal places.";
-    return;
-  }
+      // SAME NAME RULE
+      if (name1Lower && name1Lower === name2Lower) {
+        result.textContent =
+          "Oi stop playing with yourself! Please acquire a friend.";
+        return;
+      }
 
 
-  // CHECK WHETHER EITHER PLAYER HAS A BANNED NAME
-  const player1Banned = bannedNames.includes(name1Lower);
-  const player2Banned = bannedNames.includes(name2Lower);
-
-  const movingTargetRound = player1Banned || player2Banned;
-
-
-  // GENERATE A SECRET RANDOM TARGET FOR BANNED PLAYERS
-  if (movingTargetRound && roundTargetPence === null) {
-
-    // Random value between £27.00 and £34.00
-    // Accurate to the nearest penny.
-    roundTargetPence = 2700 + Math.floor(Math.random() * 701);
-
-  }
+      // VALIDATE GUESSES
+      if (guess1 === null || guess2 === null) {
+        result.textContent =
+          "Please enter both guesses in pounds and pence, using no more than two decimal places.";
+        return;
+      }
 
 
-  // SELECT THE TARGET FOR THIS ROUND
-  const targetForThisRound = movingTargetRound
-    ? roundTargetPence
-    : secretValuePence;
+      // CHECK WHETHER EITHER PLAYER HAS A BANNED NAME
+      const player1Banned = bannedNames.includes(name1Lower);
+      const player2Banned = bannedNames.includes(name2Lower);
+
+      const movingTargetRound = player1Banned || player2Banned;
 
 
-  // LOCK THE ROUND AFTER VALID GUESSES
-  document.getElementById("name1").disabled = true;
-  document.getElementById("name2").disabled = true;
-  document.getElementById("guess1").disabled = true;
-  document.getElementById("guess2").disabled = true;
-  document.querySelector(".compare-button").disabled = true;
+      // GENERATE A SECRET RANDOM TARGET FOR BANNED PLAYERS
+      if (movingTargetRound && roundTargetPence === null) {
+
+        // Random value between £27.00 and £34.00
+        // Accurate to the nearest penny.
+        roundTargetPence = 2700 + Math.floor(Math.random() * 701);
+
+      }
 
 
-  // COMPARE GUESSES AGAINST THIS ROUND'S TARGET
-  const difference1 = Math.abs(guess1 - targetForThisRound);
-  const difference2 = Math.abs(guess2 - targetForThisRound);
+      // SELECT THE TARGET FOR THIS ROUND
+      const targetForThisRound = movingTargetRound
+        ? roundTargetPence
+        : secretValuePence;
 
-  if (difference1 < difference2) {
 
-    showWinnerAndLoser(name1, name2);
+      // LOCK THE ROUND AFTER VALID GUESSES
+      document.getElementById("name1").disabled = true;
+      document.getElementById("name2").disabled = true;
+      document.getElementById("guess1").disabled = true;
+      document.getElementById("guess2").disabled = true;
+      document.querySelector(".compare-button").disabled = true;
 
-  } else if (difference2 < difference1) {
 
-    showWinnerAndLoser(name2, name1);
+      // COMPARE GUESSES AGAINST THIS ROUND'S TARGET
+      const difference1 = Math.abs(guess1 - targetForThisRound);
+      const difference2 = Math.abs(guess2 - targetForThisRound);
 
-  } else {
+      if (difference1 < difference2) {
 
-    result.replaceChildren();
+        showWinnerAndLoser(name1, name2);
 
-    const tie = document.createElement("p");
-    tie.className = "tie-message";
-    tie.textContent = "It's a tie!";
+      } else if (difference2 < difference1) {
 
-    result.appendChild(tie);
-  }
-}
+        showWinnerAndLoser(name2, name1);
 
+      } else {
+
+        // If both players are equally close, secretly select a random winner.
+        const player1Wins = Math.random() < 0.5;
+
+        if (player1Wins) {
+          showWinnerAndLoser(name1, name2);
+        } else {
+          showWinnerAndLoser(name2, name1);
+        }
+
+      }
+    }
 
 
     function resetRound() {
-    
+
       document.getElementById("name1").value = "";
       document.getElementById("name2").value = "";
       document.getElementById("guess1").value = "";
       document.getElementById("guess2").value = "";
-    
+
       // Generate a fresh target next round
       roundTargetPence = null;
-    
+
       // Unlock all inputs
       document.getElementById("name1").disabled = false;
       document.getElementById("name2").disabled = false;
       document.getElementById("guess1").disabled = false;
       document.getElementById("guess2").disabled = false;
-    
+
       document.querySelector(".compare-button").disabled = false;
-    
+
       // Clear previous result
       const result = document.getElementById("result");
-    
+
       result.style.display = "none";
       result.replaceChildren();
-    
+
       document.getElementById("name1").focus();
     }
 
