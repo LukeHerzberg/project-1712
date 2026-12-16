@@ -304,8 +304,7 @@
       <h2 class="intro">Place your guesses</h2>
 
       <p class="instructions">
-        Enter your name and your estimate of the total value.
-        The closest guess wins.
+        Enter your name and your guess. The loser must spin the shot roulette wheel!
       </p>
 
       <section class="player-card">
@@ -447,7 +446,7 @@
 
       const loserStatus = document.createElement("span");
       loserStatus.className = "result-status loser";
-      loserStatus.textContent = "LOSER";
+      loserStatus.textContent = "PUNISHMENT AWAITS YOU!";
 
       loserRow.append(loserName, loserStatus);
 
