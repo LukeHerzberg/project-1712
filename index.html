@@ -524,6 +524,13 @@
       const result = document.getElementById("result");
       result.style.display = "block";
 
+      // Automatically scroll to the round result
+      setTimeout(() => {
+        result.scrollIntoView({
+          behavior: "smooth",
+          block: "end"
+        });
+      }, 100);
 
       // SAME NAME RULE
       if (name1Lower && name1Lower === name2Lower) {
